@@ -1,11 +1,4 @@
-(function exposeDomainCases(root, factory) {
-    const register = factory();
-    if (typeof module === "object" && module.exports) module.exports = register;
-    if (root) root.registerPanoDomainTests = register;
-})(typeof globalThis !== "undefined" ? globalThis : this, function createDomainCases() {
-    "use strict";
-
-    return function registerDomainTests(test, assert, domain) {
+export default function registerDomainTests(test, assert, domain) {
         test("default profile generates the original six views", () => {
             const profile = domain.createDefaultExtractionProfile();
             const definition = domain.buildExtractionProfileDefinition(profile);
@@ -257,5 +250,4 @@
                 { width: 1000, height: 500 }
             );
         });
-    };
-});
+}

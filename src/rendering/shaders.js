@@ -11,7 +11,7 @@
 //   4. Map to equirect UV: u = theta/(2*pi)+0.5, v = 0.5 - phi/pi
 //   5. Sample with LINEAR filter (bilinear)
 
-const VERT_SHADER = `#version 300 es
+export const VERT_SHADER = `#version 300 es
 in vec2 a_pos;
 out vec2 v_ndc;
 void main() {
@@ -20,7 +20,7 @@ void main() {
 }
 `;
 
-const FRAG_SHADER = `#version 300 es
+export const FRAG_SHADER = `#version 300 es
 precision highp float;
 
 uniform sampler2D u_equirect;

@@ -1,4 +1,5 @@
-"use strict";
+import * as PanoDomain from "../src/domain/index.js";
+import registerPanoDomainTests from "./domain-cases.js";
 
 (function runBrowserDomainTests() {
     const results = [];

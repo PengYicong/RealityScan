@@ -79,16 +79,25 @@ If **Write RealityScan XMP sidecars** is ticked (default), each output image shi
 ## Files
 
 ```
-index.html    UI + styles
-shaders.js    GLSL vertex + fragment source
-render.js     WebGL2 setup, texture upload, and perspective-view encoding
-app.js        drag-drop, profiles, segment planning, rendering, ZIP packaging
-domain.js     dependency-free profile, segment, scheduling, and output-planning logic
-view-overlay.js   shared WebGL extraction-footprint mask visualization
-tests/        deterministic domain tests for Node and a browser test page
+index.html                         UI, styles, and the native-module entry point
+src/main.js                        application composition and startup
+src/domain/                        pure profile, segment, sampling, and output rules
+src/media/                         file collection, metadata probes, and video lifecycle
+src/rendering/                     WebGL shaders, perspective renderer, and view overlay
+src/extraction/                    job planning, output paths, conversion, and ZIP download
+src/ui/                            profile, video, file-summary, and lock controllers
+tests/                             deterministic domain tests for Node and browsers
 ```
 
-The application has no build step, package dependencies, or framework. Node is only used for the optional automated test command.
+Internal code uses native ES modules. The dependency direction is deliberately
+one-way: pure domain rules are consumed by media/rendering services; those
+services are composed into UI and extraction controllers by `src/main.js`.
+Mutable profile, segment, and media-queue state is private to the controller that
+owns it instead of being shared as page globals.
+
+The application still has no build step, package dependencies, or framework.
+JSZip remains the only browser dependency and is loaded directly from its CDN.
+Node is only used for the optional automated test command.
 
 ## Tests
 
@@ -123,4 +132,4 @@ Mobile works but is capped by the device's `MAX_TEXTURE_SIZE` (typically 4096–
 
 ## Extraction profile architecture
 
-The profile editor creates view groups directly; it does not discover predefined layouts. The default six-view profile and profile-to-view generation live in `domain.js`. Changes to profile normalization or generated yaw/pitch views should be covered in `tests/domain-cases.js`.
+The profile editor creates view groups directly; it does not discover predefined layouts. The default six-view profile and profile-to-view generation live in `src/domain/profiles.js`. Changes to profile normalization or generated yaw/pitch views should be covered in `tests/domain-cases.js`.

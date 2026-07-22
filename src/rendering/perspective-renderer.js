@@ -2,10 +2,12 @@
 // This tool is provided under the RealityScan End User License Agreement:
 // https://www.realityscan.com/eula
 
+import { VERT_SHADER, FRAG_SHADER } from "./shaders.js";
+
 // WebGL2 renderer: loads an equirect image to a texture once, then renders
 // each face by changing yaw/pitch/fov uniforms.
 
-class FaceRenderer {
+export class FaceRenderer {
     constructor(canvas = null) {
         this.canvas = canvas || document.createElement("canvas");
         const gl = this.canvas.getContext("webgl2", { preserveDrawingBuffer: false });

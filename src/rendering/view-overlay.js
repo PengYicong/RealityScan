@@ -3,7 +3,7 @@
 
 "use strict";
 
-const VIEW_MASK_COLORS = [
+export const VIEW_MASK_COLORS = [
     "#ff5c5c", // front
     "#32b66c", // right
     "#8b6cff", // back
@@ -75,7 +75,7 @@ void main() {
 }
 `;
 
-class EquirectViewOverlay {
+export class EquirectViewOverlay {
     constructor(canvas) {
         this.canvas = canvas;
         this.gl = canvas.getContext("webgl2", {
