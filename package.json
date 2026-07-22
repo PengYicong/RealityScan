@@ -1,0 +1,7 @@
+{
+  "name": "pano2views-domain-tests",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/domain.test.js"
+  }
+}

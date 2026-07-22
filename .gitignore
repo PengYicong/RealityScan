@@ -11,4 +11,5 @@ desktop.ini
 
 # Local test outputs
 test-output/
+videos/
 *.zip

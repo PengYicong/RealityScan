@@ -6,8 +6,8 @@
 // each face by changing yaw/pitch/fov uniforms.
 
 class FaceRenderer {
-    constructor() {
-        this.canvas = document.createElement("canvas");
+    constructor(canvas = null) {
+        this.canvas = canvas || document.createElement("canvas");
         const gl = this.canvas.getContext("webgl2", { preserveDrawingBuffer: false });
         if (!gl) throw new Error("WebGL2 is not supported in this browser. Try Chrome, Edge, Firefox, or Safari (latest).");
         this.gl = gl;
@@ -17,6 +17,7 @@ class FaceRenderer {
         this.uYaw       = gl.getUniformLocation(this.program, "u_yaw");
         this.uPitch     = gl.getUniformLocation(this.program, "u_pitch");
         this.uTanHalf   = gl.getUniformLocation(this.program, "u_tanHalfFov");
+        this.uAspect    = gl.getUniformLocation(this.program, "u_aspect");
         this.uEquirect  = gl.getUniformLocation(this.program, "u_equirect");
 
         // Fullscreen quad
@@ -81,12 +82,14 @@ class FaceRenderer {
         this.equirectHeight = h;
     }
 
-    // Render one face. Returns a Blob (JPEG) of the rendered face.
-    async renderFace(face, fovDeg, outSize, jpegQuality = 0.92) {
+    // Draw a perspective view to this renderer's canvas. Conversion uses a
+    // square canvas; the live preview uses a widescreen canvas with the same
+    // horizontal FOV and an aspect-correct vertical FOV.
+    drawView(face, fovDeg, outWidth, outHeight = outWidth) {
         const gl = this.gl;
-        this.canvas.width = outSize;
-        this.canvas.height = outSize;
-        gl.viewport(0, 0, outSize, outSize);
+        if (this.canvas.width !== outWidth) this.canvas.width = outWidth;
+        if (this.canvas.height !== outHeight) this.canvas.height = outHeight;
+        gl.viewport(0, 0, outWidth, outHeight);
 
         gl.useProgram(this.program);
         gl.bindVertexArray(this.vao);
@@ -98,18 +101,38 @@ class FaceRenderer {
         gl.uniform1f(this.uYaw, face.yaw * Math.PI / 180);
         gl.uniform1f(this.uPitch, face.pitch * Math.PI / 180);
         gl.uniform1f(this.uTanHalf, Math.tan(fovDeg * Math.PI / 360)); // tan(fov/2 in rad)
+        gl.uniform1f(this.uAspect, outWidth / outHeight);
 
         gl.clearColor(0, 0, 0, 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
 
-        // Read back as JPEG via canvas.toBlob
+    // Render one perspective view. Width/height follow the extraction profile's
+    // aspect ratio; JPEG uses the supplied quality and PNG is lossless.
+    async renderView(
+        view,
+        fovDeg,
+        outWidth,
+        outHeight = outWidth,
+        mimeType = "image/jpeg",
+        jpegQuality = 0.92
+    ) {
+        this.drawView(view, fovDeg, outWidth, outHeight);
+
+        // Read back through the canvas encoder. The quality argument is ignored
+        // by browsers for lossless formats such as PNG.
         return new Promise((resolve, reject) => {
             this.canvas.toBlob(
                 blob => blob ? resolve(blob) : reject(new Error("canvas.toBlob returned null")),
-                "image/jpeg",
+                mimeType,
                 jpegQuality
             );
         });
+    }
+
+    // Backward-compatible square JPEG helper used by older callers.
+    async renderFace(face, fovDeg, outSize, jpegQuality = 0.92) {
+        return this.renderView(face, fovDeg, outSize, outSize, "image/jpeg", jpegQuality);
     }
 }

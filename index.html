@@ -51,6 +51,11 @@ h1 { font-size: 28px; margin: 0 0 4px 0; }
 .drop-zone:hover, .drop-zone.dragging {
     border-color: var(--accent); background: #f0f5ff;
 }
+.drop-zone.conversion-locked,
+.drop-zone.conversion-locked:hover {
+    opacity: 0.6; cursor: not-allowed; border-color: var(--border);
+    background: #f2f3f5;
+}
 .drop-zone p { margin: 4px 0; color: var(--muted); }
 .drop-zone p.main { color: var(--text); font-size: 16px; font-weight: 500; }
 .picker-row {
@@ -94,6 +99,29 @@ label.field-label {
     display: flex; gap: 12px; align-items: center;
 }
 .fov-row input[type="range"] { flex: 1; }
+.frame-sampling-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.75fr) minmax(240px, 1.25fr);
+    gap: 12px;
+    align-items: center;
+}
+.frame-interval-control {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.frame-interval-control input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 15px;
+}
+.frame-interval-control .fov-value { white-space: nowrap; }
+.frame-interval-control.inactive { opacity: 0.55; }
 .fov-value {
     min-width: 48px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
     font-size: 15px; text-align: right;
@@ -145,6 +173,435 @@ button.primary:disabled { background: #b9c2d3; cursor: not-allowed; }
     margin-top: 12px; font-size: 14px; line-height: 1.45;
 }
 .multi-notice strong { color: #4a3500; font-weight: 600; }
+.output-naming-notice {
+    display: none; background: #fff8e1; border: 1px solid #e7c552;
+    color: #6e4f00; padding: 12px 14px; border-radius: 6px;
+    margin-top: 12px; font-size: 13px; line-height: 1.45;
+}
+.output-naming-notice strong { color: #4a3500; font-weight: 600; }
+.output-naming-notice p { margin: 3px 0 5px; }
+.output-naming-notice ul {
+    margin: 0; padding-left: 20px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    word-break: break-all;
+}
+.video-player-card,
+.profile-workspace-card { display: none; }
+.video-player-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; margin-bottom: 12px;
+}
+.video-player-header h2 { font-size: 18px; margin: 0; }
+.video-player-header p {
+    color: var(--muted); font-size: 13px; margin: 2px 0 0;
+}
+.video-player-stage {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    overflow: hidden; border-radius: 6px; background: #10141b;
+    border: 1px solid #252c38;
+}
+.video-preview-canvas {
+    display: block; width: 100%; height: 100%; cursor: grab;
+    touch-action: none;
+}
+.video-preview-canvas.dragging { cursor: grabbing; }
+.video-player-hint {
+    position: absolute; left: 10px; bottom: 10px;
+    background: rgba(10, 14, 21, 0.72); color: #f6f7f9;
+    border-radius: 4px; padding: 4px 8px; font-size: 12px;
+    pointer-events: none;
+}
+.video-direction {
+    position: absolute; right: 10px; top: 10px;
+    background: rgba(10, 14, 21, 0.72); color: #f6f7f9;
+    border-radius: 4px; padding: 4px 8px; font-size: 12px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    pointer-events: none;
+}
+.video-player-loading {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: #10141b; color: #d8dde3;
+    font-size: 14px;
+}
+.video-player-controls {
+    display: grid; grid-template-columns: auto minmax(80px, 1fr) auto auto;
+    align-items: center; gap: 10px; margin-top: 10px;
+}
+.video-control-btn {
+    border: 1px solid var(--border); background: white; color: var(--text);
+    border-radius: 4px; min-height: 34px; padding: 6px 12px;
+    font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.video-control-btn:hover:not(:disabled) {
+    color: var(--accent); border-color: var(--accent);
+}
+.video-control-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.video-timeline {
+    position: relative; width: 100%; min-width: 0; height: 28px;
+}
+.video-seek {
+    position: absolute; inset: 0; z-index: 1;
+    width: 100%; min-width: 0; margin: 0;
+}
+.video-segment-overlay {
+    position: absolute; z-index: 2; pointer-events: none;
+    left: 8px; right: 8px; top: 4px; height: 20px;
+}
+.video-segment-range {
+    position: absolute; height: 4px; border-radius: 999px;
+    min-width: 2px; opacity: 0.82;
+}
+.video-segment-marker {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    transform: translateX(-1px); border-radius: 1px;
+}
+.video-segment-marker.draft {
+    width: 0; border-left: 2px dashed currentColor;
+    transform: translateX(-1px);
+}
+.video-time {
+    min-width: 92px; text-align: center; color: var(--muted);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12px;
+}
+.video-player-error {
+    display: none; color: var(--error); font-size: 13px; margin-top: 10px;
+}
+.advanced-video-settings {
+    border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px;
+}
+.advanced-video-settings > summary {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; color: var(--text); cursor: pointer; font-size: 14px;
+    font-weight: 600; list-style-position: inside;
+}
+.advanced-video-summary {
+    color: var(--muted); font-size: 12px; font-weight: 400;
+}
+.video-workflow-setting {
+    display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+    gap: 10px 14px; align-items: center; margin-top: 12px;
+    padding: 11px; border: 1px solid var(--border); border-radius: 5px;
+    background: #fafbfc;
+}
+.video-workflow-setting label { font-size: 13px; font-weight: 600; }
+.video-workflow-setting select {
+    width: 100%; height: 34px; border: 1px solid var(--border);
+    border-radius: 4px; padding: 5px 8px; background: white;
+    color: var(--text); font: inherit; font-size: 13px;
+}
+.video-workflow-setting p {
+    grid-column: 1 / -1; color: var(--muted); font-size: 12px; margin: 0;
+}
+.segment-recorder {
+    border-top: 1px solid var(--border); margin-top: 12px; padding-top: 16px;
+}
+.segment-recorder-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 16px;
+}
+.segment-recorder-header h3 { font-size: 16px; margin: 0; }
+.segment-recorder-header p {
+    color: var(--muted); font-size: 13px; margin: 3px 0 0;
+}
+.segment-recorder-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.segment-message {
+    display: none; margin-top: 10px; padding: 8px 10px;
+    border-radius: 4px; font-size: 13px;
+}
+.segment-message.error {
+    display: block; color: var(--error); background: #fbeae7;
+    border: 1px solid #f0c4bc;
+}
+.segment-message.info {
+    display: block; color: #315f9e; background: #edf4ff;
+    border: 1px solid #c9dcfa;
+}
+.segment-empty {
+    color: var(--muted); font-size: 13px; text-align: center;
+    padding: 14px 8px 2px;
+}
+.segment-list {
+    display: grid; gap: 7px; margin-top: 12px;
+}
+.segment-row {
+    display: grid; grid-template-columns: auto minmax(72px, 1fr) minmax(72px, 1fr) auto auto;
+    gap: 10px; align-items: center; border: 1px solid var(--border);
+    border-radius: 5px; padding: 8px 10px; background: #fafbfc;
+}
+.segment-row.draft { border-style: dashed; background: #fffdf5; }
+.segment-color {
+    width: 10px; height: 10px; border-radius: 50%;
+}
+.segment-value { min-width: 0; }
+.segment-value-label {
+    display: block; color: var(--muted); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+}
+.segment-value time {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+}
+.segment-duration {
+    color: var(--muted); font-size: 12px; white-space: nowrap;
+}
+.segment-delete {
+    border: none; background: transparent; color: var(--muted);
+    cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 4px;
+}
+.segment-delete:hover { color: var(--error); }
+.extraction-profile-workspace {
+    margin: 0;
+}
+.profile-workspace-header,
+.profile-editor-header,
+.segment-assignment-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 14px;
+}
+.profile-workspace-header h3,
+.profile-editor-header h4,
+.segment-assignment-header h4 { margin: 0; font-size: 16px; }
+.profile-workspace-header p,
+.profile-editor-header p,
+.segment-assignment-header p {
+    color: var(--muted); font-size: 13px; margin: 3px 0 0;
+}
+.profile-preview-stage {
+    position: relative; width: 100%; aspect-ratio: 2 / 1;
+    overflow: hidden; border: 1px solid #262d38; border-radius: 6px;
+    background: #0b0e13; margin-top: 12px;
+}
+.profile-preview-media {
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    background: #0b0e13;
+}
+.profile-preview-media[hidden] { display: none; }
+.profile-preview-placeholder {
+    display: grid; place-items: center; width: 100%; height: 100%;
+    color: #aeb7c4; font-size: 13px; text-align: center; padding: 20px;
+}
+.profile-mask-canvas,
+.profile-view-label-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+}
+.profile-mask-canvas { z-index: 1; display: block; }
+.profile-view-label-layer { z-index: 2; overflow: hidden; }
+.profile-mask-canvas[hidden],
+.profile-view-label-layer[hidden],
+.profile-view-legend[hidden] { display: none; }
+.profile-view-center-label {
+    position: absolute; transform: translate(-50%, -50%);
+    min-width: 23px; height: 23px; display: grid; place-items: center;
+    border: 2px solid var(--view-color, white); border-radius: 999px;
+    background: rgba(8, 12, 18, 0.8); color: white;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+    font: 700 11px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.profile-preview-name {
+    position: absolute; z-index: 3; left: 10px; top: 10px;
+    max-width: calc(50% - 15px); overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; color: white; background: rgba(8, 12, 18, 0.72);
+    border-radius: 4px; padding: 4px 8px; font-size: 12px;
+    pointer-events: none;
+}
+.profile-preview-profile-name {
+    left: auto; right: 10px;
+}
+.profile-preview-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 9px;
+}
+.profile-mask-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 13px; cursor: pointer;
+}
+.profile-preview-summary { color: var(--muted); font-size: 12px; text-align: right; }
+.profile-view-legend {
+    display: flex; flex-wrap: wrap; gap: 7px 12px;
+    margin-top: 9px; padding: 8px 10px; background: #f7f8fa;
+    border: 1px solid #e2e6ec; border-radius: 5px;
+}
+.profile-view-legend-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--muted); font-size: 12px;
+}
+.profile-view-legend-swatch {
+    width: 10px; height: 10px; border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.profile-editor-section { margin-top: 18px; }
+.profile-add-btn {
+    border: 1px solid var(--accent); background: white; color: var(--accent);
+    border-radius: 4px; min-height: 34px; padding: 6px 12px;
+    font: inherit; font-size: 13px; cursor: pointer; flex-shrink: 0;
+}
+.profile-add-btn:hover { background: #edf4ff; }
+.extraction-profile-list { display: grid; gap: 10px; margin-top: 11px; }
+.extraction-profile-card {
+    border: 1px solid var(--border); border-radius: 6px; background: white;
+    overflow: hidden;
+}
+.extraction-profile-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.extraction-profile-card.invalid { border-color: #e6ad55; }
+.extraction-profile-card-header {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center; gap: 8px; padding: 9px 10px; background: #fafbfc;
+}
+.profile-active-choice {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--muted); font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.profile-active-choice input { margin: 0; }
+.profile-fold-toggle {
+    min-width: 0; border: none; background: transparent; text-align: left;
+    color: var(--text); cursor: pointer; padding: 2px 4px; font: inherit;
+}
+.profile-fold-toggle strong,
+.profile-fold-toggle span {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.profile-fold-toggle strong { font-size: 14px; }
+.profile-fold-toggle span { color: var(--muted); font-size: 11px; margin-top: 1px; }
+.profile-fold-chevron {
+    border: none; background: transparent; color: var(--muted);
+    cursor: pointer; font-size: 13px;
+    min-width: 28px; min-height: 28px; border-radius: 4px;
+}
+.profile-fold-chevron:hover { background: #edf1f6; color: var(--accent); }
+.profile-delete-btn,
+.profile-reset-btn,
+.profile-group-remove {
+    border: 1px solid var(--border); background: white; color: var(--muted);
+    border-radius: 4px; min-height: 30px; padding: 5px 9px;
+    font: inherit; font-size: 12px; cursor: pointer;
+}
+.profile-delete-btn:hover:not(:disabled),
+.profile-group-remove:hover:not(:disabled) { color: var(--error); border-color: var(--error); }
+.profile-delete-btn:disabled,
+.profile-group-remove:disabled { opacity: 0.45; cursor: not-allowed; }
+.extraction-profile-card-body { border-top: 1px solid var(--border); padding: 11px; }
+.extraction-profile-card-body[hidden] { display: none; }
+.profile-settings-grid {
+    display: grid; grid-template-columns: minmax(150px, 1.4fr) 110px 120px auto;
+    gap: 9px; align-items: end;
+}
+.profile-field label {
+    display: block; color: var(--muted); font-size: 10px;
+    font-weight: 600; margin-bottom: 4px;
+}
+.profile-field input,
+.profile-field select,
+.profile-assignment-select {
+    width: 100%; height: 34px; border: 1px solid var(--border);
+    border-radius: 4px; padding: 5px 8px; background: white;
+    color: var(--text); font: inherit; font-size: 13px;
+}
+.profile-field input:disabled { background: #eef1f5; color: var(--muted); cursor: not-allowed; }
+.profile-group-list { display: grid; gap: 8px; margin-top: 11px; }
+.profile-group-card {
+    border: 1px solid var(--border); border-radius: 5px;
+    padding: 10px; background: #fff;
+}
+.profile-group-header {
+    display: grid; grid-template-columns: minmax(95px, 1fr) 115px 140px auto;
+    gap: 8px; align-items: end;
+}
+.profile-group-title { align-self: center; font-size: 13px; font-weight: 600; }
+.profile-yaw-scroll { overflow-x: auto; overflow-y: hidden; margin-top: 9px; padding-bottom: 4px; }
+.profile-yaw-track { position: relative; height: 68px; min-width: 520px; }
+.profile-yaw-axis { position: absolute; left: 17px; right: 17px; top: 0; height: 68px; }
+.profile-yaw-line { position: absolute; left: 0; right: 0; top: 26px; height: 2px; background: #b9c2cf; }
+.profile-yaw-tick { position: absolute; top: 22px; width: 1px; height: 10px; background: #929eae; }
+.profile-yaw-label {
+    position: absolute; top: 40px; transform: translateX(-50%);
+    color: var(--muted); font-size: 10px; white-space: nowrap;
+}
+.profile-yaw-option {
+    --view-color: var(--accent); position: absolute; z-index: 2;
+    top: 14px; transform: translateX(-50%); width: 25px; height: 25px;
+    padding: 0; border: 2px solid var(--view-color); border-radius: 5px;
+    background: white; color: var(--view-color); cursor: pointer;
+    font: 700 10px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+.profile-yaw-option.selected { background: var(--view-color); color: white; }
+.profile-yaw-option:hover { transform: translateX(-50%) scale(1.08); }
+.profile-group-summary {
+    position: absolute; left: 0; bottom: 0; color: var(--muted); font-size: 11px;
+}
+.profile-card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 9px;
+}
+.profile-validation { color: #9a650d; font-size: 12px; }
+.profile-editor-message {
+    display: none; margin-top: 9px; color: var(--error); font-size: 12px;
+}
+.profile-editor-message.visible { display: block; }
+.profile-assignment {
+    border-top: 1px solid var(--border); margin-top: 18px; padding-top: 18px;
+}
+.profile-assignment-empty {
+    color: var(--muted); font-size: 13px; text-align: center;
+    padding: 13px 8px 2px;
+}
+.profile-assignment-list { display: grid; gap: 7px; margin-top: 10px; }
+.profile-assignment-row {
+    display: grid; grid-template-columns: auto minmax(150px, 1fr) minmax(170px, 1fr);
+    gap: 10px; align-items: center; border: 1px solid var(--border);
+    border-radius: 5px; padding: 8px 10px; background: #fafbfc;
+}
+.profile-assignment-row.preview-active {
+    border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+    background: #f5f9ff;
+}
+.profile-assignment-select-media {
+    width: 22px; height: 22px; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 50%; background: white;
+    color: var(--muted); cursor: pointer; font-size: 11px; padding: 0;
+}
+.profile-assignment-row.preview-active .profile-assignment-select-media {
+    border-color: var(--accent); background: var(--accent); color: white;
+}
+.profile-assignment-details { min-width: 0; }
+.profile-assignment-details strong {
+    display: block; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; font-size: 13px;
+}
+.profile-assignment-details span {
+    display: block; color: var(--muted); font-size: 11px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (max-width: 560px) {
+    .frame-sampling-row { grid-template-columns: 1fr; }
+    .video-player-controls {
+        grid-template-columns: auto 1fr auto;
+    }
+    .video-time { grid-column: 2; grid-row: 2; justify-self: center; }
+    .video-control-btn.reset { grid-column: 3; grid-row: 1 / span 2; }
+    .segment-recorder-header { display: block; }
+    .segment-recorder-actions { margin-top: 10px; }
+    .video-workflow-setting { grid-template-columns: 1fr; }
+    .video-workflow-setting p { grid-column: 1; }
+    .segment-row {
+        grid-template-columns: auto 1fr 1fr auto;
+    }
+    .segment-duration { grid-column: 2 / span 2; }
+    .profile-workspace-header,
+    .profile-editor-header,
+    .segment-assignment-header { display: block; }
+    .profile-editor-header .profile-add-btn { margin-top: 9px; }
+    .profile-preview-toolbar { align-items: flex-start; }
+    .profile-settings-grid,
+    .profile-group-header { grid-template-columns: 1fr 1fr; }
+    .profile-settings-grid .profile-field:first-child,
+    .profile-group-title { grid-column: 1 / -1; }
+    .extraction-profile-card-header { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .profile-delete-btn { grid-column: 2 / span 2; justify-self: end; }
+    .profile-assignment-row { grid-template-columns: auto 1fr; }
+    .profile-assignment-select { grid-column: 2; }
+}
 .progress-label {
     font-weight: 600; font-size: 14px; text-align: center;
     color: var(--text); margin-bottom: 6px;
@@ -162,7 +619,7 @@ footer .disclaimer {
 <body>
 <div class="container">
     <h1>pano2views</h1>
-    <p class="tagline">Convert 360 equirectangular panoramas — or video frames — to six flat cube faces.</p>
+    <p class="tagline">Convert 360 equirectangular images, media batches, and marked video segments into configurable flat views.</p>
 
     <div class="privacy">
         <strong>Private:</strong> images never leave your device. All conversion runs in your browser using your GPU.
@@ -171,7 +628,7 @@ footer .disclaimer {
     <div class="card">
         <div class="drop-zone" id="dropZone">
             <p class="main">Drop images, videos, or a folder here</p>
-            <p>JPG, PNG, MP4, MOV</p>
+            <p>JPG, PNG, MP4, MOV · multiple files and folders supported</p>
         </div>
         <div class="picker-row">
             <button type="button" class="picker-btn" id="pickFilesBtn">Choose files</button>
@@ -184,47 +641,162 @@ footer .disclaimer {
             <button class="clear-btn" id="clearBtn" style="display:none;">clear</button>
         </div>
         <ul class="file-list" id="fileList"></ul>
+        <div class="output-naming-notice" id="outputNamingNotice" role="status" aria-live="polite"></div>
         <div class="multi-notice" id="multiPartNotice"></div>
+    </div>
+
+    <div class="card video-player-card" id="videoPlayerCard">
+        <div class="video-player-header">
+            <div>
+                <h2>360° video preview</h2>
+                <p>Drag the video to look around. Your view direction stays fixed during playback and pause.</p>
+            </div>
+        </div>
+        <div class="video-player-stage" id="videoPlayerStage">
+            <canvas class="video-preview-canvas" id="videoPreviewCanvas" aria-label="Interactive 360 degree video preview"></canvas>
+            <div class="video-player-loading" id="videoPlayerLoading">Loading video preview…</div>
+            <div class="video-direction" id="videoDirection">yaw 0° · pitch 0°</div>
+            <div class="video-player-hint">Drag to look around</div>
+        </div>
+        <video id="previewVideo" preload="metadata" playsinline style="display:none;"></video>
+        <div class="video-player-controls">
+            <button type="button" class="video-control-btn" id="videoPlayPauseBtn" disabled>Play</button>
+            <div class="video-timeline">
+                <input class="video-seek" type="range" id="videoSeek" min="0" max="0" step="0.01" value="0" disabled aria-label="Video timeline">
+                <div class="video-segment-overlay" id="videoSegmentOverlay" aria-hidden="true"></div>
+            </div>
+            <span class="video-time" id="videoTime">00:00 / 00:00</span>
+            <button type="button" class="video-control-btn reset" id="videoResetViewBtn" disabled>Reset view</button>
+        </div>
+        <div class="video-player-error" id="videoPlayerError"></div>
+        <details class="advanced-video-settings" id="advancedVideoSettings">
+            <summary>
+                <span>Advanced video settings</span>
+                <span class="advanced-video-summary" id="advancedVideoSummary">Entire video</span>
+            </summary>
+            <div class="video-workflow-setting">
+                <label for="singleVideoWorkflowSelect">Single-video workflow</label>
+                <select id="singleVideoWorkflowSelect">
+                    <option value="entire" selected>Entire video — original workflow</option>
+                    <option value="segments">Marked segments — advanced</option>
+                </select>
+                <p id="singleVideoWorkflowDescription">Sample the complete video with the selected frame-sampling strategy and use one assigned extraction profile.</p>
+            </div>
+            <section class="segment-recorder" id="segmentRecorder" aria-labelledby="segmentRecorderTitle" hidden>
+                <div class="segment-recorder-header">
+                    <div>
+                        <h3 id="segmentRecorderTitle">Marked video segments</h3>
+                        <p>Move the playhead, mark a start, then mark its end. Partial overlaps are allowed; contained segments are not.</p>
+                    </div>
+                    <div class="segment-recorder-actions">
+                        <button type="button" class="video-control-btn" id="segmentMarkStartBtn" disabled>Mark Start</button>
+                        <button type="button" class="video-control-btn" id="segmentMarkEndBtn" disabled>Mark End</button>
+                    </div>
+                </div>
+                <div class="segment-message" id="segmentRecorderMessage" role="status"></div>
+                <div class="segment-empty" id="segmentEmpty">No segments marked yet.</div>
+                <div class="segment-list" id="segmentList"></div>
+            </section>
+        </details>
+    </div>
+
+    <div class="card profile-workspace-card" id="profileWorkspaceCard">
+        <section class="extraction-profile-workspace" aria-labelledby="profileWorkspaceTitle">
+            <div class="profile-workspace-header">
+                <div>
+                    <h3 id="profileWorkspaceTitle">Extraction profile preview</h3>
+                    <p id="profileWorkspaceDescription">Select media and preview the active profile's extraction footprints.</p>
+                </div>
+            </div>
+            <div class="profile-preview-stage" id="profilePreviewStage">
+                <video class="profile-preview-media" id="profilePreviewVideo" controls playsinline preload="metadata" hidden></video>
+                <img class="profile-preview-media" id="profilePreviewImage" alt="Selected equirectangular image preview" hidden>
+                <div class="profile-preview-placeholder" id="profilePreviewPlaceholder">Select an image or video to preview it here.</div>
+                <canvas class="profile-mask-canvas" id="profileMaskCanvas" aria-label="Active extraction profile coverage masks"></canvas>
+                <div class="profile-view-label-layer" id="profileViewLabelLayer" aria-hidden="true"></div>
+                <div class="profile-preview-name" id="profilePreviewMediaName">No media selected</div>
+                <div class="profile-preview-name profile-preview-profile-name" id="profilePreviewName">Default 6-view</div>
+            </div>
+            <div class="profile-preview-toolbar">
+                <label class="profile-mask-toggle">
+                    <input type="checkbox" id="profileMaskToggle" checked>
+                    Show extraction masks
+                </label>
+                <span class="profile-preview-summary" id="profilePreviewSummary"></span>
+            </div>
+            <div class="profile-view-legend" id="profileViewLegend" aria-label="Active extraction profile legend"></div>
+
+            <section class="profile-editor-section" aria-labelledby="profileEditorTitle">
+                <div class="profile-editor-header">
+                    <div>
+                        <h4 id="profileEditorTitle">Extraction profiles</h4>
+                        <p>Create reusable view configurations. Mark a profile active to show its masks above.</p>
+                    </div>
+                    <button type="button" class="profile-add-btn" id="addExtractionProfileBtn">Create profile</button>
+                </div>
+                <div class="extraction-profile-list" id="extractionProfileList"></div>
+                <div class="profile-editor-message" id="profileEditorMessage" role="status"></div>
+            </section>
+
+            <section class="profile-assignment" aria-labelledby="profileAssignmentTitle">
+                <div class="segment-assignment-header">
+                    <div>
+                        <h4 id="profileAssignmentTitle">Profile assignments</h4>
+                        <p id="profileAssignmentDescription">Choose which extraction profile to use.</p>
+                    </div>
+                </div>
+                <div class="profile-assignment-empty" id="profileAssignmentEmpty">Add media to assign an extraction profile.</div>
+                <div class="profile-assignment-list" id="profileAssignmentList"></div>
+            </section>
+        </section>
     </div>
 
     <div class="card">
         <div class="field" id="intervalField" style="display:none;">
-            <label class="field-label" for="intervalInput">Video frame interval</label>
-            <div class="fov-row">
-                <input type="number" id="intervalInput" min="0.1" max="60" step="0.1" value="1" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:15px;">
-                <span class="fov-value">seconds</span>
+            <label class="field-label" for="frameSamplingModeSelect">Video frame sampling</label>
+            <div class="frame-sampling-row">
+                <div class="frame-interval-control" id="frameIntervalControl">
+                    <input type="number" id="intervalInput" min="0.1" max="60" step="0.1" value="1" aria-label="Frame interval in seconds">
+                    <span class="fov-value">seconds</span>
+                </div>
+                <select id="frameSamplingModeSelect">
+                    <option value="interval" selected>Time interval</option>
+                    <option value="source-full">Full source cadence</option>
+                    <option value="source-half">Half source cadence</option>
+                    <option value="source-quarter">Quarter source cadence</option>
+                </select>
             </div>
-            <div class="field-desc">A frame is extracted from each video every N seconds, then converted like an image. Smaller = more frames + slower. Larger = fewer frames. Applies only to video inputs.</div>
+            <div class="field-desc" id="frameSamplingDescription">Extract one frame every N seconds. Allowed range: 0.1–60 seconds. Smaller intervals produce more frames and take longer.</div>
         </div>
         <div class="field">
             <label class="field-label" for="outputNameInput">Output name</label>
             <input type="text" id="outputNameInput" placeholder="auto (from folder/file name)" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:15px;">
-            <div class="field-desc">Base name for the ZIP file(s). Leave blank to derive from the input folder or file name. FOV and part-number suffixes are appended automatically.</div>
+            <div class="field-desc">Base name for the ZIP file(s). Leave blank to derive it from the selected folder or media name. Format and part-number suffixes are appended automatically.</div>
         </div>
         <div class="field">
-            <label class="field-label" for="fovSlider">Field of view per face</label>
-            <div class="fov-row">
-                <input type="range" id="fovSlider" min="60" max="120" step="5" value="90">
-                <span class="fov-value" id="fovValue">90°</span>
-            </div>
-            <div class="field-desc">90° = standard cubemap (faces tile exactly). Higher = overlap between faces (useful for photogrammetry); lower = gaps.</div>
-        </div>
-        <div class="field">
-            <label class="field-label" for="sizeSelect">Face size (pixels)</label>
+            <label class="field-label" for="sizeSelect">Output view width (pixels)</label>
             <select id="sizeSelect">
                 <option value="match" selected>Match source resolution (recommended)</option>
                 <option value="1024">1024</option>
                 <option value="2048">2048</option>
                 <option value="4096">4096</option>
             </select>
-            <div class="field-desc">Larger faces = sharper but slower. "Match source" preserves the original detail.</div>
+            <div class="field-desc">The profile aspect ratio determines height. Larger views are sharper but slower; “Match source” preserves the source's angular detail.</div>
+        </div>
+        <div class="field">
+            <label class="field-label" for="imageFormatSelect">Output image format</label>
+            <select id="imageFormatSelect">
+                <option value="jpeg" selected>JPEG — smaller files</option>
+                <option value="png">PNG — lossless quality, larger files</option>
+            </select>
+            <div class="field-desc">JPEG uses high-quality compression. PNG preserves rendered pixels losslessly but can produce much larger ZIP files.</div>
         </div>
         <div class="field">
             <label class="field-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:normal;">
                 <input type="checkbox" id="writeXmp" checked style="width:auto;margin:0;">
                 <span><strong>Write RealityScan XMP sidecars</strong></span>
             </label>
-            <div class="field-desc">Adds a tiny <code>.xmp</code> next to each face JPG with fixed calibration (focal from FOV, principal point at 0,0, no distortion, <code>CalibrationPrior=exact</code>). RealityScan reads these on import and won't re-solve the intrinsics. No pose is written — alignment is still free.</div>
+            <div class="field-desc">Adds a tiny <code>.xmp</code> next to each output image with fixed calibration derived from its profile FOV, principal point at 0,0, no distortion, and <code>CalibrationPrior=exact</code>. No pose is written.</div>
         </div>
         <button class="primary" id="convertBtn" disabled>Convert</button>
 
@@ -239,7 +811,7 @@ footer .disclaimer {
         <div class="error-box" id="errorBox"></div>
 
         <div class="download-box" id="downloadBox">
-            <p>Your faces are ready.</p>
+            <p>Your extracted views are ready.</p>
             <a class="download-link" id="downloadLink" href="#">Download ZIP</a>
         </div>
     </div>
@@ -257,9 +829,10 @@ footer .disclaimer {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="layouts.js"></script>
+<script src="domain.js"></script>
 <script src="shaders.js"></script>
 <script src="render.js"></script>
+<script src="view-overlay.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

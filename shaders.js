@@ -27,6 +27,7 @@ uniform sampler2D u_equirect;
 uniform float u_yaw;       // radians
 uniform float u_pitch;     // radians
 uniform float u_tanHalfFov;
+uniform float u_aspect;    // viewport width / height
 
 in vec2 v_ndc;
 out vec4 fragColor;
@@ -41,16 +42,21 @@ void main() {
     // y_cam = -v flip (where v is image-y) is already handled here: v_ndc.y
     // points up (we draw a fullscreen quad with y in clip space), so we use it
     // directly without an extra flip.
-    vec3 dir_cam = vec3(v_ndc.x * u_tanHalfFov, v_ndc.y * u_tanHalfFov, 1.0);
+    vec3 dir_cam = vec3(
+        v_ndc.x * u_tanHalfFov,
+        v_ndc.y * u_tanHalfFov / u_aspect,
+        1.0
+    );
 
     // Apply pitch (around X), then yaw (around Y).
     float cp = cos(u_pitch), sp = sin(u_pitch);
     float cy = cos(u_yaw),   sy = sin(u_yaw);
 
-    // After R_pitch: (x, cp*y - sp*z, sp*y + cp*z)
+    // Positive pitch looks upward. This is an X rotation by -pitch in the
+    // right-handed camera space used here.
     float x1 = dir_cam.x;
-    float y1 = cp * dir_cam.y - sp * dir_cam.z;
-    float z1 = sp * dir_cam.y + cp * dir_cam.z;
+    float y1 = cp * dir_cam.y + sp * dir_cam.z;
+    float z1 = -sp * dir_cam.y + cp * dir_cam.z;
 
     // After R_yaw: (cy*x + sy*z, y, -sy*x + cy*z)
     float xw = cy * x1 + sy * z1;
